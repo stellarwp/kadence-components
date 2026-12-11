@@ -27,8 +27,8 @@ class SimpleWebfontLoader extends Component {
 	 * Append a stylesheet for each font the config names that is not loaded yet.
 	 *
 	 * @since 1.1.2
-	 * @since TBD Builds each address with `fontRequests()`, so css2 gets the `wght`/`ital,wght` axes
-	 *            and multi-word families it accepts instead of answering 400.
+	 * @since 1.2.1 Builds each address with `fontRequests()`, so css2 gets the `wght`/`ital,wght` axes
+	 *              and multi-word families it accepts instead of answering 400.
 	 *
 	 * @return {void}
 	 */
