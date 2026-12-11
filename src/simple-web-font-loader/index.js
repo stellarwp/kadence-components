@@ -2,6 +2,7 @@ import { Component } from '@wordpress/element';
 import PropTypes from 'prop-types';
 import { withSelect } from '@wordpress/data';
 import { compose } from '@wordpress/compose';
+import { fontRequests } from '../simple-webfont-loader/font-request';
 
 const statuses = {
 	inactive: 'inactive',
@@ -22,19 +23,21 @@ class SimpleWebfontLoader extends Component {
 		this.linkElements = new Map();
 	}
 
+	/**
+	 * Append a stylesheet for each font the config names that is not loaded yet.
+	 *
+	 * @since 1.1.2
+	 * @since 1.2.1 Builds each address with `fontRequests()`, so css2 gets the `wght`/`ital,wght` axes
+	 *              and multi-word families it accepts instead of answering 400.
+	 *
+	 * @return {void}
+	 */
 	loadFonts() {
-		if (this.state.mounted && this.props.config?.google?.families?.length) {
-			const families = this.props.config.google.families;
-
-			families.forEach((family) => {
-				if (!this.state.loadedFonts.has(family)) {
+		if (this.state.mounted) {
+			fontRequests({ config: this.props.config }).forEach(({ key, url }) => {
+				if (!this.state.loadedFonts.has(key)) {
 					// Set loading status
 					this.setState({ status: statuses.loading });
-
-					// Build Google Fonts URL
-					const url = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(
-						family.replace(/ /g, '+')
-					)}&display=swap`;
 
 					// Create and append link element
 					const link = document.createElement('link');
@@ -45,7 +48,7 @@ class SimpleWebfontLoader extends Component {
 					link.onload = () => {
 						this.setState((prevState) => ({
 							status: statuses.active,
-							loadedFonts: new Set([...prevState.loadedFonts, family]),
+							loadedFonts: new Set([...prevState.loadedFonts, key]),
 						}));
 					};
 
@@ -57,7 +60,7 @@ class SimpleWebfontLoader extends Component {
 					context.head.appendChild(link);
 
 					// Store reference for cleanup
-					this.linkElements.set(family, link);
+					this.linkElements.set(key, link);
 				}
 			});
 		}
